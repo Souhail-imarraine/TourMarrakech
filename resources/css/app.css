@@ -1,0 +1,282 @@
+@import 'tailwindcss';
+
+/*
+ * Self-hosted display face.
+ *
+ * The Google Fonts stylesheet was render-blocking for ~890ms on throttled mobile, which
+ * delayed the hero image — the LCP element — by over a second. Serving the file from our
+ * own origin removes the extra DNS + TLS + round trip entirely, and lets it be preloaded.
+ *
+ * Playfair Display is a variable font, so one file covers both weights we use.
+ * font-display: swap means headings render immediately in the fallback serif and reflow
+ * once the webfont lands, rather than sitting invisible.
+ */
+@font-face {
+    font-family: 'Playfair Display';
+    font-style: normal;
+    font-weight: 600 700;
+    font-display: swap;
+    src: url('/fonts/playfair-display-latin.woff2') format('woff2');
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
+                   U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193,
+                   U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+    font-family: 'Playfair Display';
+    font-style: normal;
+    font-weight: 600 700;
+    font-display: swap;
+    src: url('/fonts/playfair-display-latin-ext.woff2') format('woff2');
+    /* Accented characters, needed once French and Spanish are enabled. */
+    unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF,
+                   U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF,
+                   U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+@source '../../storage/framework/views/*.php';
+@source '../**/*.blade.php';
+@source '../**/*.js';
+
+/*
+ * Design tokens taken from the Marrakech Discovery mockup.
+ *
+ * Only one webfont is loaded, for display headings. Body copy uses the system stack so
+ * the largest text on screen paints immediately — the performance budget in master
+ * prompt §45 does not survive two or three custom families.
+ */
+@theme {
+    --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+    --font-display: 'Playfair Display', Georgia, 'Times New Roman', serif;
+
+    /* Terracotta — CTAs, prices, active states. */
+    --color-brand-50: #fef4ed;
+    --color-brand-100: #fde5d3;
+    --color-brand-200: #fac7a6;
+    --color-brand-300: #f7a271;
+    --color-brand-400: #f38f4f;
+    --color-brand-500: #ef7c33;
+    --color-brand-600: #dd5f18;
+    --color-brand-700: #b74815;
+    --color-brand-800: #923b19;
+    --color-brand-900: #763317;
+
+    /* Deep navy — footer, headings, overlays. */
+    --color-ink-50: #f4f6f8;
+    --color-ink-100: #e3e8ee;
+    --color-ink-200: #cbd4df;
+    --color-ink-300: #a3b3c6;
+    --color-ink-400: #748ca7;
+    --color-ink-500: #54708d;
+    --color-ink-600: #425874;
+    --color-ink-700: #38495e;
+    --color-ink-800: #1c2b3d;
+    --color-ink-900: #0e1b2a;
+    --color-ink-950: #080f19;
+
+    /* Warm neutrals for page and card surfaces. */
+    --color-sand-50: #fdfaf6;
+    --color-sand-100: #faf4ec;
+    --color-sand-200: #f2e8db;
+    --color-sand-300: #e6d6c2;
+
+    --shadow-card: 0 1px 2px rgb(14 27 42 / 0.06), 0 8px 24px -12px rgb(14 27 42 / 0.18);
+    --shadow-lift: 0 2px 4px rgb(14 27 42 / 0.08), 0 16px 32px -16px rgb(14 27 42 / 0.28);
+}
+
+@layer base {
+    html {
+        scroll-behavior: smooth;
+    }
+
+    body {
+        @apply bg-white text-ink-800 antialiased;
+    }
+
+    h1, h2, h3, h4 {
+        @apply font-display text-ink-900;
+        text-wrap: balance;
+    }
+
+    /* Anchored headings sit clear of the sticky header when jumped to from the TOC. */
+    :target {
+        scroll-margin-top: 6rem;
+    }
+
+    /* Never remove focus rings — keyboard users need them (master prompt §49). */
+    :focus-visible {
+        @apply outline-2 outline-offset-2 outline-brand-500;
+    }
+}
+
+@layer components {
+    .container-page {
+        @apply mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8;
+    }
+
+    /*
+     * Tailwind 4's @apply only accepts real utilities, not other component classes, so
+     * each variant restates the base rather than composing `.btn`.
+     */
+    .btn,
+    .btn-primary,
+    .btn-secondary {
+        @apply inline-flex items-center justify-center gap-2 rounded-lg px-5 py-3 text-sm font-semibold
+               transition-colors focus-visible:outline-2 focus-visible:outline-offset-2;
+        /* 44px minimum target for thumbs on mobile (§29). */
+        min-height: 2.75rem;
+    }
+
+    /*
+     * brand-700, not the brand-500 of the mockup: white text on #ef7c33 measures 2.76:1,
+     * well under the 4.5:1 WCAG AA needs for text this size. #b74815 measures 5.31:1 and
+     * still reads as the same terracotta family.
+     */
+    .btn-primary {
+        @apply bg-brand-700 text-white hover:bg-brand-800;
+    }
+
+    .btn-secondary {
+        @apply border border-ink-200 bg-white text-ink-800 hover:border-brand-300 hover:text-brand-700;
+    }
+
+    /* Compact orange outline button used by the tour rows and map panel. */
+    .btn-outline {
+        @apply inline-flex items-center justify-center gap-1.5 rounded-lg border border-brand-300 bg-white
+               px-3.5 py-1.5 text-xs font-semibold text-brand-700 transition-colors
+               hover:border-brand-500 hover:bg-brand-50 focus-visible:outline-2 focus-visible:outline-offset-2;
+    }
+
+    /* Filter pill used by the map panel and listing filters. */
+    .chip {
+        @apply inline-flex items-center gap-1.5 rounded-full border border-ink-200 bg-white px-3 py-1.5
+               text-xs font-medium text-ink-600 transition hover:border-brand-300 hover:text-brand-700;
+    }
+
+    /* brand-700 for the same reason as .btn-primary: white on brand-500 is 2.76:1. */
+    .chip-active {
+        @apply border-brand-700 bg-brand-700 text-white hover:border-brand-700 hover:text-white;
+    }
+
+    /* Circular arrow affordance on the travel-guide tiles. */
+    .tile-arrow {
+        @apply grid h-9 w-9 place-items-center rounded-full bg-white/95 text-ink-800 shadow-sm
+               transition group-hover:bg-brand-500 group-hover:text-white;
+    }
+
+    .card {
+        @apply overflow-hidden rounded-xl bg-white shadow-card transition-shadow hover:shadow-lift;
+    }
+
+    .badge {
+        @apply inline-flex items-center rounded-md px-2 py-1 text-[11px] font-semibold uppercase tracking-wide;
+    }
+
+    /* Horizontal card rails: CSS scroll-snap instead of a carousel library (§29). */
+    .rail {
+        @apply flex snap-x snap-mandatory gap-5 overflow-x-auto pb-2;
+        scrollbar-width: none;
+    }
+
+    .rail::-webkit-scrollbar {
+        display: none;
+    }
+
+    .rail > * {
+        @apply snap-start shrink-0;
+    }
+
+    /* Long-form article body. */
+    .prose-article {
+        @apply text-[17px] leading-8 text-ink-700;
+    }
+
+    .prose-article h2 {
+        @apply mt-12 mb-4 text-3xl;
+    }
+
+    .prose-article h3 {
+        @apply mt-8 mb-3 text-xl;
+    }
+
+    .prose-article p {
+        @apply mb-5;
+    }
+
+    .prose-article ul {
+        @apply mb-5 list-disc space-y-2 pl-6;
+    }
+
+    .prose-article ol {
+        @apply mb-5 list-decimal space-y-2 pl-6;
+    }
+
+    .prose-article a {
+        @apply text-brand-700 underline underline-offset-2 hover:text-brand-800;
+    }
+
+    .prose-article blockquote {
+        @apply my-6 border-l-4 border-brand-300 bg-sand-100 py-3 pl-5 pr-4 italic;
+    }
+
+    .prose-article table {
+        @apply mb-6 w-full border-collapse text-left text-sm;
+    }
+
+    .prose-article th,
+    .prose-article td {
+        @apply border-b border-ink-100 px-3 py-2;
+    }
+
+    /*
+     * Policy and terms pages.
+     *
+     * Separate from .prose-article because the job is different: these are scanned for one
+     * clause rather than read start to finish, so headings need more air around them than
+     * an article's do, and the measure is narrower to keep clauses easy to track.
+     */
+    .prose-legal {
+        @apply text-base leading-7 text-ink-600;
+    }
+
+    .prose-legal > h1 {
+        @apply text-3xl font-bold text-ink-900 sm:text-4xl;
+    }
+
+    .prose-legal h2 {
+        @apply mt-12 mb-4 text-xl font-semibold text-ink-900;
+    }
+
+    .prose-legal h3 {
+        @apply mt-8 mb-2 text-base font-semibold text-ink-800;
+    }
+
+    .prose-legal p {
+        @apply mb-4;
+    }
+
+    .prose-legal ul {
+        @apply mb-5 list-disc space-y-2 pl-6;
+    }
+
+    .prose-legal a {
+        @apply text-brand-700 underline underline-offset-2 hover:text-brand-800;
+    }
+
+    /* The "last updated" line: quiet, but the first thing a returning reader checks. */
+    .prose-legal .legal-meta {
+        @apply mb-10 border-b border-ink-100 pb-6 text-sm text-ink-500;
+    }
+
+    /* Lead paragraph under the title. */
+    .prose-legal .legal-intro {
+        @apply text-lg leading-8 text-ink-700;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html {
+        scroll-behavior: auto;
+    }
+}
